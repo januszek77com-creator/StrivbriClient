@@ -8,3 +8,4 @@ Po starcie Minecrafta pojawia się ikona "S" (przeciągalna); klik otwiera menu 
 Co działa od razu: FPS (liczone z odświeżania ekranu), CPS (liczone z dotknięć ekranu).
 Keystrokes / Tablist / Air Swing: UI jest gotowe, dane muszą dostarczyć hooki w grze
 przez obiekt GameBridge (Modules.kt).
+- 50 dodatkowych modułów (Extras.kt): info, bateria, system, sieć, gra, celowniki, wygląd.
