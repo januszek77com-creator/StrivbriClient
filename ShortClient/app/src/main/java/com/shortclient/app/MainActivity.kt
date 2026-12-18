@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
@@ -44,6 +45,17 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Znajdź Short Client i włącz. Android 13+: najpierw w Informacje o aplikacji → ⋮ → Zezwól na ustawienia z ograniczeniami", Toast.LENGTH_LONG).show()
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
+        root.addView(Switch(this).apply {
+            text = "Tryb ROOT (prawdziwe klawisze)"; setTextColor(Color.WHITE)
+            isChecked = prefs.getBoolean("root", false)
+            setOnCheckedChangeListener { _, c ->
+                prefs.edit().putBoolean("root", c).apply()
+                if (c) {
+                    Toast.makeText(this@MainActivity, "Zaakceptuj prośbę o root", Toast.LENGTH_LONG).show()
+                    Thread { RootKeys.start(this@MainActivity); Thread.sleep(2500); runOnUiThread { refresh() } }.start()
+                } else refresh()
+            }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 24 })
         appBtn = btn("3. Wybierz aplikację") { pickApp() }
         btn("Launch") { launch() }
         setContentView(ScrollView(this).apply { setBackgroundColor(Color.parseColor("#14101F")); addView(root) })
@@ -57,7 +69,8 @@ class MainActivity : Activity() {
         val name = pkg?.let { runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(it, 0)).toString() }.getOrNull() }
         appBtn.text = "3. Aplikacja: ${name ?: "(nie wybrano)"}"
         status.text = "Nakładki: ${if (Settings.canDrawOverlays(this)) "OK" else "brak zgody"}\n" +
-            "Dostępność: ${if (TapService.inst != null) "OK" else "wyłączona"}"
+            "Dostępność: ${if (TapService.inst != null) "OK" else "wyłączona"}\n" +
+            "Root: ${if (!prefs.getBoolean("root", false)) "wyłączony" else if (RootKeys.alive()) "gotowy" else "brak (${RootKeys.lastMsg.ifEmpty { "nie uruchomiono" }})"}"
     }
 
     private fun pickApp() {
@@ -76,7 +89,8 @@ class MainActivity : Activity() {
         val pkg = prefs.getString("pkg", null)
         val target = pkg?.let { packageManager.getLaunchIntentForPackage(it) }
         if (target == null) { Toast.makeText(this, "Najpierw wybierz aplikację (krok 3)", Toast.LENGTH_LONG).show(); return }
-        if (TapService.inst == null) Toast.makeText(this, "Dostępność wyłączona — przyciski nic nie klikną", Toast.LENGTH_LONG).show()
+        if (TapService.inst == null && !prefs.getBoolean("root", false)) Toast.makeText(this, "Dostępność wyłączona — przyciski nic nie klikną", Toast.LENGTH_LONG).show()
+        if (prefs.getBoolean("root", false)) Thread { RootKeys.start(this) }.start()
         startForegroundService(Intent(this, OverlayService::class.java))
         startActivity(target)
     }

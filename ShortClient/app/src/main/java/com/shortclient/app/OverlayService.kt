@@ -99,6 +99,7 @@ class OverlayService : Service() {
     private fun build() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         load()
+        if (rootOn()) Thread { RootKeys.start(this) }.start()
         for (k in btns) addSquare(k)
 
         bubble = TextView(this).apply {
@@ -141,14 +142,14 @@ class OverlayService : Service() {
             var pressed = false; var longDone = false
             val longRun = Runnable {
                 longDone = true
-                if (pressed) { TapService.up(); pressed = false }
+                if (pressed) { keyUp(k); pressed = false }
                 tv.alpha = 1f
                 tv.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 showPanel(k)
             }
             fun release(v: View) {
                 handler.removeCallbacks(longRun)
-                if (pressed) { TapService.up(); pressed = false }
+                if (pressed) { keyUp(k); pressed = false }
                 v.alpha = if (edit) 1f else 0.85f
             }
             override fun onTouch(v: View, e: MotionEvent): Boolean {
@@ -158,9 +159,7 @@ class OverlayService : Service() {
                         handler.postDelayed(longRun, 3000)
                         if (!edit) {
                             v.alpha = 0.5f
-                            if (k.tx < 0) toast("Przytrzymaj kwadrat 3 s i ustaw cel kliknięcia")
-                            else if (TapService.down(k.tx, k.ty)) pressed = true
-                            else toast("Włącz usługę dostępności Short Client")
+                            if (keyDown(k)) pressed = true
                         }
                     }
                     MotionEvent.ACTION_MOVE -> if (edit && !longDone) {
@@ -194,6 +193,24 @@ class OverlayService : Service() {
         }
         p.width = dp(k.size); p.height = dp(k.size)
         wm.updateViewLayout(tv, p)
+    }
+
+    private fun rootOn() = prefs.getBoolean("root", false)
+
+    private fun keyDown(k: KeyBtn): Boolean {
+        val code = RootKeys.code(k.label)
+        if (rootOn() && code > 0) {
+            if (RootKeys.send('D', code)) return true
+            toast("Root niedostępny: ${RootKeys.lastMsg}"); return false
+        }
+        if (k.tx < 0) { toast("Przytrzymaj kwadrat 3 s i ustaw cel kliknięcia"); return false }
+        if (TapService.down(k.tx, k.ty)) return true
+        toast("Włącz usługę dostępności Short Client"); return false
+    }
+
+    private fun keyUp(k: KeyBtn) {
+        val code = RootKeys.code(k.label)
+        if (rootOn() && code > 0) RootKeys.send('U', code) else TapService.up()
     }
 
     private fun removeSquare(k: KeyBtn) {
