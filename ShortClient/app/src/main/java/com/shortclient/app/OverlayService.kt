@@ -11,6 +11,9 @@ import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.view.HapticFeedbackConstants
 import android.os.IBinder
 import android.util.TypedValue
 import android.view.Gravity
@@ -43,6 +46,7 @@ class OverlayService : Service() {
     private var panel: View? = null
     private var picker: View? = null
     private var built = false
+    private val handler = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("short", MODE_PRIVATE) }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -134,22 +138,41 @@ class OverlayService : Service() {
         views[k.id] = tv; lps[k.id] = p
         tv.setOnTouchListener(object : View.OnTouchListener {
             var sx = 0; var sy = 0; var tx = 0f; var ty = 0f; var moved = false
+            var pressed = false; var longDone = false
+            val longRun = Runnable {
+                longDone = true
+                if (pressed) { TapService.up(); pressed = false }
+                tv.alpha = 1f
+                tv.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                showPanel(k)
+            }
+            fun release(v: View) {
+                handler.removeCallbacks(longRun)
+                if (pressed) { TapService.up(); pressed = false }
+                v.alpha = if (edit) 1f else 0.85f
+            }
             override fun onTouch(v: View, e: MotionEvent): Boolean {
                 when (e.action) {
                     MotionEvent.ACTION_DOWN -> {
-                        sx = p.x; sy = p.y; tx = e.rawX; ty = e.rawY; moved = false
-                        if (!edit) { v.alpha = 0.5f; press(k) }
+                        sx = p.x; sy = p.y; tx = e.rawX; ty = e.rawY; moved = false; longDone = false
+                        handler.postDelayed(longRun, 3000)
+                        if (!edit) {
+                            v.alpha = 0.5f
+                            if (k.tx < 0) toast("Przytrzymaj kwadrat 3 s i ustaw cel kliknięcia")
+                            else if (TapService.down(k.tx, k.ty)) pressed = true
+                            else toast("Włącz usługę dostępności Short Client")
+                        }
                     }
-                    MotionEvent.ACTION_MOVE -> if (edit) {
+                    MotionEvent.ACTION_MOVE -> if (edit && !longDone) {
                         val dx = (e.rawX - tx).toInt(); val dy = (e.rawY - ty).toInt()
-                        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) moved = true
+                        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) { moved = true; handler.removeCallbacks(longRun) }
                         if (moved) { p.x = sx + dx; p.y = sy + dy; wm.updateViewLayout(v, p) }
                     }
                     MotionEvent.ACTION_UP -> {
-                        v.alpha = if (edit) 1f else 0.85f
-                        if (edit) { if (moved) { k.x = p.x; k.y = p.y; save() } else showPanel(k) }
+                        release(v)
+                        if (edit && moved) { k.x = p.x; k.y = p.y; save() }
                     }
-                    MotionEvent.ACTION_CANCEL -> v.alpha = if (edit) 1f else 0.85f
+                    MotionEvent.ACTION_CANCEL -> release(v)
                 }
                 return true
             }
@@ -171,11 +194,6 @@ class OverlayService : Service() {
         }
         p.width = dp(k.size); p.height = dp(k.size)
         wm.updateViewLayout(tv, p)
-    }
-
-    private fun press(k: KeyBtn) {
-        if (k.tx < 0) { toast("Ustaw cel: tryb edycji → dotknij kwadratu → Ustaw cel kliknięcia"); return }
-        if (!TapService.tap(k.tx, k.ty)) toast("Włącz usługę dostępności Short Client")
     }
 
     private fun removeSquare(k: KeyBtn) {
@@ -220,11 +238,11 @@ class OverlayService : Service() {
             setTextColor(Color.parseColor("#B794F6"))
         })
         col.addView(Switch(this).apply {
-            text = "Tryb edycji (przesuwanie)"; setTextColor(Color.WHITE); isChecked = edit
+            text = "Tryb edycji (przesuwanie palcem)"; setTextColor(Color.WHITE); isChecked = edit
             setOnCheckedChangeListener { _, c -> setEdit(c) }
             setPadding(0, dp(6), 0, dp(6))
         })
-        col.addView(TextView(this).apply { text = "Dotknij klawisza, aby dodać kwadrat:"; setTextColor(Color.LTGRAY); textSize = 12f })
+        col.addView(TextView(this).apply { text = "Dotknij klawisza, aby dodać kwadrat (ustawienia kwadratu: przytrzymaj go 3 s):"; setTextColor(Color.LTGRAY); textSize = 12f })
         for (r in listOf("1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")) col.addView(row(r.map { it.toString() }, 28))
         val special = listOf("Esc", "Tab", "Caps", "L-Shift", "R-Shift", "L-Ctrl", "R-Ctrl", "L-Alt", "R-Alt",
             "Space", "Enter", "Back", "←", "↑", "↓", "→") + (1..12).map { "F$it" }
@@ -339,6 +357,7 @@ class OverlayService : Service() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
         if (built) {
             for (v in views.values) runCatching { wm.removeView(v) }
             for (v in listOfNotNull(menu, panel, picker)) runCatching { wm.removeView(v) }
