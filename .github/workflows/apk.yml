@@ -26,4 +26,4 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "zyeloe-v1.0-${{ github.run_number }}" ZYELOE.apk --target "$GITHUB_SHA" --title "ZYELOE 1.0 (build ${{ github.run_number }})" --notes "APK ZYELOE (debug)" --latest=false
+        run: gh release create "zyeloe-v1.1-${{ github.run_number }}" ZYELOE.apk --target "$GITHUB_SHA" --title "ZYELOE 1.1 (build ${{ github.run_number }})" --notes "APK ZYELOE (debug)" --latest=false
