@@ -42,6 +42,8 @@ class OverlayService : Service() {
     private lateinit var watcher: View
     private var menuOpen = false
     private var built = false
+    private lateinit var botBubble: TextView
+    private lateinit var botPanel: BotPanel
 
     private var frames = 0
     private var fps = 0
@@ -158,6 +160,16 @@ class OverlayService : Service() {
 
         buildMenu()
 
+        // --- Ikona "E": panel botów AFK ---
+        botPanel = BotPanel(this, wm)
+        botBubble = TextView(this).apply {
+            text = "E"; textSize = 22f; setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#CC1F9D55")) }
+            setOnClickListener { botPanel.toggle() }
+        }
+        wm.addView(botBubble, params(dp(8), dp(256), dp(48), dp(48)))
+
         Choreographer.getInstance().postFrameCallback(frameCb)
         handler.post(tick)
     }
@@ -271,6 +283,8 @@ class OverlayService : Service() {
         handler.removeCallbacksAndMessages(null)
         Choreographer.getInstance().removeFrameCallback(frameCb)
         if (built) {
+            botPanel.close()
+            runCatching { wm.removeView(botBubble) }
             for (v in listOf(canvasView, extrasView, hud, keysView, tabView, watcher, bubble)) runCatching { wm.removeView(v) }
             if (menuOpen) runCatching { wm.removeView(menu) }
         }

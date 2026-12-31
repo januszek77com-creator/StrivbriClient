@@ -1,0 +1,7 @@
+{
+  "name": "bociarka-bedrock",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "bedrock-protocol": "^3.58.2" }
+}

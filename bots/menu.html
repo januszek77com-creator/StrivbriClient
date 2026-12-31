@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bociarka Bedrock</title>
+<style>
+body{margin:0;background:#111418;color:#eee;font:16px system-ui,sans-serif;min-height:100vh}
+#e{position:fixed;right:20px;bottom:20px;width:64px;height:64px;border-radius:50%;border:0;background:#3ddc84;color:#062;font:700 28px system-ui;z-index:2}
+#menu{display:none;padding:16px 16px 110px;max-width:480px;margin:auto}
+#menu.on{display:block}
+input,button.b{box-sizing:border-box;width:100%;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #333;background:#1c2128;color:#eee;font-size:16px}
+button.b{background:#2b6cb0}
+.bot{background:#1c2128;border-radius:10px;padding:10px;margin:8px 0;word-break:break-all}
+.bot button{float:right;background:#a33;color:#fff;border:0;border-radius:8px;padding:6px 12px}
+#err{color:#f88}
+</style></head><body>
+<div id="menu">
+<h2>Bociarka Bedrock <small id="n"></small></h2>
+<input id="host" placeholder="Adres serwera">
+<input id="port" type="number" value="19132" placeholder="Port">
+<input id="name" placeholder="Nazwa konta, np. konto1" autocapitalize="off">
+<button class="b" id="add">Włącz bota</button>
+<button class="b" id="all">Rozłącz wszystkie</button>
+<p id="err"></p>
+<div id="list"></div>
+</div>
+<button id="e">E</button>
+<script>
+const $ = id => document.getElementById(id)
+const post = async (url, data) => {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+  $('err').textContent = r.ok ? '' : (await r.json()).error
+  refresh()
+}
+async function refresh () {
+  const bots = await (await fetch('/bots')).json()
+  $('n').textContent = bots.length + '/20'
+  $('list').replaceChildren(...bots.map(b => {
+    const div = document.createElement('div'); div.className = 'bot'
+    const x = document.createElement('button'); x.textContent = 'X'
+    x.onclick = () => post('/stop', { name: b.name })
+    const t = document.createElement('div'); t.textContent = b.name + ': ' + b.status
+    const i = document.createElement('small'); i.textContent = b.info
+    const url = b.info.match(/https:\/\/\S+/)
+    if (url) { const a = document.createElement('a'); a.href = url[0]; a.textContent = ' Otwórz logowanie'; a.style.color = '#6cf'; i.append(a) }
+    div.append(x, t, i); return div
+  }))
+}
+$('e').onclick = () => $('menu').classList.toggle('on')
+$('add').onclick = () => post('/start', { name: $('name').value.trim(), host: $('host').value.trim(), port: $('port').value })
+$('all').onclick = () => post('/stopall', {})
+$('menu').classList.add('on'); $('e').hidden = navigator.userAgent.includes('; wv')
+setInterval(refresh, 2000); refresh()
+</script></body></html>
