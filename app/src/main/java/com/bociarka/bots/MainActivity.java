@@ -20,15 +20,17 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setPadding(48, 48, 48, 48);
+        root.setBackgroundColor(android.graphics.Color.parseColor("#0A0A12"));
 
         TextView title = new TextView(this);
-        title.setText("Bociarka Bots");
+        title.setText("Nova Bot");
         title.setTextSize(28);
+        title.setTextColor(android.graphics.Color.parseColor("#00E5A0"));
         title.setGravity(Gravity.CENTER);
         root.addView(title);
 
         Button start = new Button(this);
-        start.setText("Włącz kółko E");
+        start.setText("Włącz kółko N");
         start.setOnClickListener(v -> {
             if (!Settings.canDrawOverlays(this)) {
                 startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));

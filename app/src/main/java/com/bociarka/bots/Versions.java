@@ -46,7 +46,9 @@ final class Versions {
                 DisconnectPacket.class, ResourcePacksInfoPacket.class, ResourcePackStackPacket.class,
                 ResourcePackClientResponsePacket.class, ClientCacheStatusPacket.class,
                 RequestChunkRadiusPacket.class, SetLocalPlayerAsInitializedPacket.class,
-                NetworkStackLatencyPacket.class).build();
+                NetworkStackLatencyPacket.class,
+                PlayerAuthInputPacket.class, CorrectPlayerMovePredictionPacket.class, MovePlayerPacket.class,
+                RespawnPacket.class, TextPacket.class, CommandRequestPacket.class).build();
     }
 
     /** RakNet unconnected ping. Zwraca numer protokołu serwera. */

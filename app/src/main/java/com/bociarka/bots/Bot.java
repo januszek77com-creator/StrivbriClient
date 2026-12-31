@@ -32,6 +32,10 @@ final class Bot {
     volatile String status = "start";
     volatile String loginUrl;
     volatile boolean finished;
+    volatile Motion.Mode mode = Motion.Mode.STAND;
+    volatile String followName = "";
+    volatile Handler handler;
+    private final StringBuilder chatLog = new StringBuilder();
     private volatile boolean stopped;
     private volatile Channel channel;
     private volatile BedrockClientSession session;
@@ -113,8 +117,23 @@ final class Bot {
         return auth;
     }
 
+    synchronized void log(String line) {
+        chatLog.append(line).append('\n');
+        if (chatLog.length() > 4000) chatLog.delete(0, chatLog.length() - 3000);
+    }
+
+    synchronized String logText() { return chatLog.toString(); }
+
+    boolean say(String message) {
+        Handler h = handler;
+        if (h == null || finished) return false;
+        h.say(message);
+        return true;
+    }
+
     void end(String why) {
         if (finished) return;
+        log(why);
         finished = true;
         loginUrl = null;
         status = why;
