@@ -96,7 +96,7 @@ final class Bot {
         BedrockAuthManager auth = null;
         if (file.exists()) {
             JsonObject json = JsonParser.parseString(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8)).getAsJsonObject();
-            auth = BedrockAuthManager.fromJson(MinecraftAuth.createHttpClient("BociarkaBots/1.0"), gameVersion, json);
+            auth = BedrockAuthManager.fromJson(MinecraftAuth.createHttpClient("VexaBot/1.0"), gameVersion, json);
             try {
                 auth.getMinecraftMultiplayerToken().getUpToDate();
             } catch (Exception e) {
@@ -108,7 +108,7 @@ final class Bot {
                 status = "zaloguj konto, kod: " + code.getUserCode();
                 loginUrl = code.getDirectVerificationUri();
             };
-            auth = BedrockAuthManager.create(MinecraftAuth.createHttpClient("BociarkaBots/1.0"), gameVersion)
+            auth = BedrockAuthManager.create(MinecraftAuth.createHttpClient("VexaBot/1.0"), gameVersion)
                     .login(DeviceCodeMsaAuthService::new, onCode);
             loginUrl = null;
         }

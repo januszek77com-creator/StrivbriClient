@@ -23,14 +23,14 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(android.graphics.Color.parseColor("#0A0A12"));
 
         TextView title = new TextView(this);
-        title.setText("Nova Bot");
+        title.setText("Vexa Bot");
         title.setTextSize(28);
         title.setTextColor(android.graphics.Color.parseColor("#00E5A0"));
         title.setGravity(Gravity.CENTER);
         root.addView(title);
 
         Button start = new Button(this);
-        start.setText("Włącz kółko N");
+        start.setText("Włącz kółko V");
         start.setOnClickListener(v -> {
             if (!Settings.canDrawOverlays(this)) {
                 startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));

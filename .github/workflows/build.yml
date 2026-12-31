@@ -1,4 +1,4 @@
-name: Build Bociarka Bots
+name: Build Vexa Bot
 on:
   push:
     branches: [bociarka-app]
@@ -18,10 +18,10 @@ jobs:
         with:
           gradle-version: 8.9
       - run: gradle assembleDebug --no-daemon
-      - run: cp app/build/outputs/apk/debug/app-debug.apk BociarkaBots.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk VexaBot.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: bociarka-app
+          tag_name: vexa-bot
           target_commitish: ${{ github.sha }}
-          name: Bociarka Bots
-          files: BociarkaBots.apk
+          name: Vexa Bot
+          files: VexaBot.apk

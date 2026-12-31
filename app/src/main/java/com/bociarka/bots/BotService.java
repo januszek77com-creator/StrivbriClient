@@ -58,7 +58,7 @@ public class BotService extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("bots", "Boty", NotificationManager.IMPORTANCE_LOW));
         Notification n = new Notification.Builder(this, "bots")
-                .setContentTitle("Nova Bot działa")
+                .setContentTitle("Vexa Bot działa")
                 .setSmallIcon(android.R.drawable.ic_menu_manage)
                 .build();
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -74,7 +74,7 @@ public class BotService extends Service {
     private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
 
     private void addBubble() {
-        bubble = text("N", 22, ACCENT_DARK);
+        bubble = text("V", 22, ACCENT_DARK);
         bubble.setTypeface(Typeface.DEFAULT_BOLD);
         bubble.setGravity(Gravity.CENTER);
         GradientDrawable circle = shape(ACCENT, ACCENT, 0);
@@ -194,7 +194,7 @@ public class BotService extends Service {
 
         LinearLayout title = new LinearLayout(this);
         title.setGravity(Gravity.CENTER_VERTICAL);
-        TextView name = text("NOVA BOT", 17, ACCENT);
+        TextView name = text("VEXA BOT", 17, ACCENT);
         name.setTypeface(Typeface.DEFAULT_BOLD);
         title.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
         TextView close = button("✕", "flat", this::closeMenu);
